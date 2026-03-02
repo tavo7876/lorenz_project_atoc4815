@@ -38,7 +38,7 @@ Instructions
 import numpy as np
 
 # TODO: import Lorenz63 from lorenz_project.lorenz63
-from lorenz_project_lab_04 import Lorenz63
+from lorenz_project_lab_04 import lorenz63
 # TODO: import plotting functions from lorenz_project.plotting
 from lorenz_project_lab_04 import plotting
 
@@ -56,26 +56,49 @@ def main():
     """Run the full ensemble experiment."""
     # TODO: Step 1 — Create model
     # model = Lorenz63()
-    model = Lorenz63()
+    model = lorenz63.Lorenz63()
 
     # TODO: Step 2 — Generate reference trajectory ######
     # Spin up from (1, 1, 1) for SPINUP_STEPS, then take the final state
     # and run for REFERENCE_STEPS more. The long run IS your reference.
     
+    #run intial refrence 
+    spinup = model.run(np.array([1.0,1.0,1.0]),DT,SPINUP_STEPS)
+    #take first state
+    start_state = spinup[-1]
+    #long refrence trajectory
+    reference = model.run(start_state, DT, REFERENCE_STEPS)
 
     # TODO: Step 3 — Create initial condition clouds
+    # np.random.seed(42)  # reproducibility
+    # deep_left_state = np.array([-15,1,45])
+    # high_left_state = np.array([-8,-3,34])
+    # saddle_state = np.array([0,0,18])
+    # ics_deep = deep_left_state + np.random.randn(N_MEMBERS, 3) * PERTURBATION_SCALE
+    # ics_high = high_left_state + np.random.randn(N_MEMBERS, 3) * PERTURBATION_SCALE
+    # ics_saddle = saddle_state + np.random.randn(N_MEMBERS, 3) * PERTURBATION_SCALE
+    # TODO: Step 3 — Create initial condition clouds
     np.random.seed(42)  # reproducibility
-    deep_left_state = np.array([-15,1,45])
-    high_left_state = np.array([-8,-3,34])
-    saddle_state = np.array([0,0,18])
+
+    #masking the x values of refrence with conditions in slides for each state
+    deep_mask = (reference[:, 0] < -10) & (reference[:, 2] < 25)#x and z
+    deep_left_state = reference[np.where(deep_mask)[0][0]] #sets deep_left_state with an array of the refrence mask
+#repeats deep mask for each valyes
+    high_mask = (reference[:, 0] < -5) & (reference[:, 2] > 35)
+    high_left_state = reference[np.where(high_mask)[0][0]]
+
+    saddle_mask = np.abs(reference[:, 0]) < 2 #chooses a starting point that makes sense for the saddle, no negative(abs fixes this) meaning no left lobe
+    saddle_state = reference[np.where(saddle_mask)[0][0]]
+
+    #from example
     ics_deep = deep_left_state + np.random.randn(N_MEMBERS, 3) * PERTURBATION_SCALE
     ics_high = high_left_state + np.random.randn(N_MEMBERS, 3) * PERTURBATION_SCALE
     ics_saddle = saddle_state + np.random.randn(N_MEMBERS, 3) * PERTURBATION_SCALE
 
     # TODO: Step 4 — Run ensembles
-    # ensemble_deep = model.run_ensemble(ics_deep, DT, ENSEMBLE_STEPS)
-    # ensemble_high = model.run_ensemble(ics_high, DT, ENSEMBLE_STEPS)
-    # ensemble_saddle = model.run_ensemble(ics_saddle, DT, ENSEMBLE_STEPS)
+    ensemble_deep = model.run_ensemble(ics_deep, DT, ENSEMBLE_STEPS)
+    ensemble_high = model.run_ensemble(ics_high, DT, ENSEMBLE_STEPS)
+    ensemble_saddle = model.run_ensemble(ics_saddle, DT, ENSEMBLE_STEPS)
 
     # TODO: Step 5 — Plot
     # plot_ensemble_panels(
@@ -86,6 +109,13 @@ def main():
     # )
 
     # print(f"Figure saved to {SAVE_PATH}")
+    plotting.plot_ensemble_panels(
+      [ensemble_deep,ensemble_high,ensemble_saddle],
+      reference,
+      ["(a) Deep left lobe", "(b) High left lobe", "(c) Saddle region"],
+      save_path = SAVE_PATH
+      
+    )
 
 
 if __name__ == "__main__":

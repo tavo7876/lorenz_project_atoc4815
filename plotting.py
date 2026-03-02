@@ -63,14 +63,18 @@ def plot_ensemble(ax, ensemble_trajectories, reference_trajectory=None,
     if reference_trajectory is not None:
         plot_attractor(ax, reference_trajectory,color = ref_color,alpha= 0.1)
     
-    for i in range(ensemble_trajectories.shape[0]):  
-        plot_attractor(ax, ensemble_trajectories[i], color= ensemble_color, alpha= i/4 + .1, linewidth=1.0)
+    n_members = ensemble_trajectories.shape[0]
+    
+    for i in range(ensemble_trajectories.shape[0]): 
+         
+        alpha_val = (i + 1) / n_members
+        plot_attractor(ax, ensemble_trajectories[i], color= ensemble_color, alpha= alpha_val, linewidth=1.0)
             
-            
-    ax.figsize = (8,8)
-    ax.xlabel("X trajectory")
-    ax.ylabel("Z trajectory")
-    ax.title("Trajectory")
+        
+    ax.set_xlabel("x")
+    ax.set_ylabel("z")
+    if title is not None:
+        ax.set_title(title)
     pass
 
 
@@ -106,7 +110,7 @@ def plot_ensemble_panels(ensemble_list, reference_trajectory, titles,
     """
     # TODO: implement multi-panel figure
     fig, axes = plt.subplots(1, len(ensemble_list), figsize = figsize)
-    for ax, ensemble, title in (axes, ensemble_list, titles):
+    for ax, ensemble, title in zip(axes, ensemble_list, titles):
         plot_ensemble(ax, ensemble, reference_trajectory, title = title)   
         
         
